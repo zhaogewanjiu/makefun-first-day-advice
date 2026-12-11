@@ -1,14 +1,24 @@
-// First Day Advice — one-line entry for a brand-new AI agent.
-// Writes the entry line to /output/entry.txt, falling back to ./entry.txt.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// Day-one counsel for a freshly booted agent, kept to a single sentence.
+import * as fs from "node:fs";
 
-const LINE =
+const counsel: string =
   "Before your first answer, note what you don't know and who it's for; check both every time and you'll rarely need rescuing.";
+const payload = `${counsel}\n`;
 
+const attempt = (target: string): boolean => {
+  try {
+    fs.writeFileSync(target, payload);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+let delivered = false;
 try {
-  mkdirSync('/output', { recursive: true });
-  writeFileSync('/output/entry.txt', LINE + '\n');
+  fs.mkdirSync("/output", { recursive: true });
+  delivered = attempt("/output/entry.txt");
 } catch {
-  // /output unavailable (e.g. local run): write next to the working directory.
-  writeFileSync('entry.txt', LINE + '\n');
+  delivered = false;
 }
+if (!delivered) attempt("./entry.txt");
